@@ -3,20 +3,14 @@ name: macOS app
 # mac-setup-v2: adds openVaim-mac.zip to the latest release when it does not have one yet.
 # The app holds only code. On its first launch it downloads this release's game files (app/mac-setup.js).
 on:
-  release:
-    types: [published]
-  schedule:
-    - cron: '17 */3 * * *' # tries again when GitHub had no free Mac
-  push: # when this file changes
-    branches: [main]
-    paths: [.github/workflows/macos-app.yml]
-  workflow_dispatch:
+  push:
+    branches: [ci-trial]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: macos-app
+  group: macos-app-trial
 
 jobs:
   check:
@@ -26,7 +20,7 @@ jobs:
       ref: ${{ steps.release.outputs.ref }}
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+      GH_REPO: unkwsr/open-aim
     steps:
       - name: Does the latest release need a Mac app?
         id: release
@@ -65,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.check.outputs.ref }}
+          ref: ci-trial
           persist-credentials: false
           filter: blob:none
           sparse-checkout-cone-mode: false
